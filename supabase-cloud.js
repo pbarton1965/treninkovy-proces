@@ -58,7 +58,7 @@
   }
 
   async function persist(state, onStatus) {
-    saveQueue = saveQueue.then(async () => {
+    saveQueue = saveQueue.catch(() => {}).then(async () => {
       onStatus?.('Ukládám do Supabase…', 'busy');
       const currentIds = new Set((state.teams || []).map(x => x.id));
       for (const [teamId] of baseline) {
