@@ -30,7 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
 @media(max-width:900px){.layout{grid-template-columns:1fr}nav{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav .nav-label{display:none}nav button{white-space:nowrap;width:auto;flex:0 0 auto;padding:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}main{padding:17px}}
 @media(max-width:520px){header{padding:14px}.brand h1{font-size:16px}.top-actions button{padding:9px}.cards{gap:8px}.card{padding:13px}.metric{font-size:25px}main{padding:12px}.page-head h2{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}td,th{padding:9px 7px}}
 @media print{header,nav,.top-actions,.no-print,button{display:none!important}.layout{display:block}main{padding:0;max-width:none}.card,.panel{box-shadow:none;break-inside:avoid}body{background:white}}
-body.cloud-locked .layout,body.cloud-locked header .top-actions{visibility:hidden;pointer-events:none}#cloudStatus{font-size:12px;color:#c4d6cc}#cloudGate{position:fixed;inset:0;z-index:20;background:#10251df2;display:flex;align-items:center;justify-content:center;padding:18px}#cloudGate .gate-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:24px;box-shadow:0 20px 70px #0005}#cloudGate h2{margin:0 0 7px}.gate-card p{color:#65746b;margin:0 0 16px}#cloudGate form{display:grid;gap:12px}.gate-card input{font:inherit;padding:11px;border:1px solid #d6e0d9;border-radius:8px}#cloudMessage{min-height:20px;margin-top:12px!important;font-size:13px;color:#9a3412}body:not(.cloud-locked) #cloudGate{display:none}.cloud-user{font-size:13px;color:#65746b;margin:4px 0 12px}</style>
+body.cloud-locked .layout,body.cloud-locked header .top-actions{visibility:hidden;pointer-events:none}#cloudStatus{font-size:12px;color:#c4d6cc}#cloudGate{position:fixed;inset:0;z-index:20;background:#10251df2;display:flex;align-items:center;justify-content:center;padding:18px}#cloudGate .gate-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:24px;box-shadow:0 20px 70px #0005}#cloudGate h2{margin:0 0 7px}.gate-card p{color:#65746b;margin:0 0 16px}#cloudGate form{display:grid;gap:12px}.gate-card input{font:inherit;padding:11px;border:1px solid #d6e0d9;border-radius:8px}#cloudMessage{min-height:20px;margin-top:12px!important;font-size:13px;color:#9a3412}#cloudGate .gate-link{background:none;color:#176b45;text-decoration:underline;padding:4px;justify-self:center}#cloudResetForm,#cloudNewPasswordForm{display:none}body:not(.cloud-locked) #cloudGate{display:none}.cloud-user{font-size:13px;color:#65746b;margin:4px 0 12px}</style>
 </head>
 <body class="cloud-locked">
 <header>
@@ -53,7 +53,7 @@ body.cloud-locked .layout,body.cloud-locked header .top-actions{visibility:hidde
 <main id="main"></main>
 </div>
 <div class="modal-backdrop" id="modal"><div class="modal"><div class="modal-top"><h3 id="modalTitle">Nový záznam</h3><button class="secondary" onclick="closeModal()">Zavřít</button></div><div id="modalBody"></div></div></div>
-<div id="cloudGate" role="dialog" aria-modal="true" aria-labelledby="cloudTitle"><section class="gate-card"><h2 id="cloudTitle">Přihlášení do klubu</h2><p>Klubová data jsou dostupná pouze přihlášeným členům.</p><form id="cloudLoginForm"><div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" required></div><div class="field"><label for="cloudPassword">Heslo</label><input id="cloudPassword" type="password" autocomplete="current-password" required></div><button id="cloudLoginButton">Přihlásit se</button></form><p id="cloudMessage" role="status">Připojuji zabezpečenou databázi…</p></section></div>
+<div id="cloudGate" role="dialog" aria-modal="true" aria-labelledby="cloudTitle"><section class="gate-card"><h2 id="cloudTitle">Přihlášení do klubu</h2><p>Klubová data jsou dostupná pouze přihlášeným členům.</p><form id="cloudLoginForm"><div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" required></div><div class="field"><label for="cloudPassword">Heslo</label><input id="cloudPassword" type="password" autocomplete="current-password" required></div><button id="cloudLoginButton">Přihlásit se</button><button type="button" class="gate-link" onclick="showCloudRecovery()">Zapomněli jste heslo?</button></form><form id="cloudResetForm"><div class="field"><label for="cloudResetEmail">E-mail</label><input id="cloudResetEmail" type="email" autocomplete="email" required></div><button id="cloudResetButton">Poslat odkaz pro obnovu</button><button type="button" class="gate-link" onclick="showCloudLogin()">Zpět na přihlášení</button></form><form id="cloudNewPasswordForm"><div class="field"><label for="cloudNewPassword">Nové heslo</label><input id="cloudNewPassword" type="password" autocomplete="new-password" minlength="8" required></div><button id="cloudNewPasswordButton">Uložit nové heslo</button></form><p id="cloudMessage" role="status">Připojuji zabezpečenou databázi…</p></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script><script src="./supabase-cloud.js"></script>
 <script>
 const KEY='treninkovyProcesApp_v1';
@@ -220,12 +220,34 @@ async function cloudUnlock(session){try{
  const remote=await window.TrainingCloud.load();if(!remote.teams.length)throw new Error('V cloudu zatím nejsou připravena data družstva. Nejdříve je třeba spustit SQL migraci 202612140002.');
  db=remote;cloudActive=true;window.cloudActive=true;document.body.classList.remove('cloud-locked');window.cloudUserEmail=session.user.email||profile.display_name||'přihlášený uživatel';window.setCloudStatus('Připojeno k Supabase','ok');cloudMessage('');render();
  }catch(error){cloudMessage(error.message||'Nepodařilo se načíst klubová data.');window.setCloudStatus('Chyba připojení','error')}}
-async function bootCloud(){const form=document.getElementById('cloudLoginForm');form?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudLoginButton');button.disabled=true;cloudMessage('Ověřuji účet…');try{
+function showCloudRecovery(){document.getElementById('cloudLoginForm').style.display='none';document.getElementById('cloudResetForm').style.display='grid';document.getElementById('cloudNewPasswordForm').style.display='none';document.getElementById('cloudResetEmail').value=document.getElementById('cloudEmail').value;cloudMessage('Zadej e-mail svého klubového účtu.');}
+function showCloudLogin(message=''){document.getElementById('cloudLoginForm').style.display='grid';document.getElementById('cloudResetForm').style.display='none';document.getElementById('cloudNewPasswordForm').style.display='none';cloudMessage(message);}
+function showCloudNewPassword(){document.getElementById('cloudLoginForm').style.display='none';document.getElementById('cloudResetForm').style.display='none';document.getElementById('cloudNewPasswordForm').style.display='grid';cloudMessage('Nastav nové heslo (alespoň 8 znaků).');}
+function setupCloudRecovery(){
+ const resetForm=document.getElementById('cloudResetForm');
+ resetForm?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudResetButton');button.disabled=true;cloudMessage('Odesílám odkaz…');try{
+  const email=document.getElementById('cloudResetEmail').value.trim();
+  const redirectTo=window.location.origin+window.location.pathname+'#reset-password';
+  const {error}=await window.TrainingCloud.client.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)throw error;
+  cloudMessage('Pokud je e-mail u účtu registrován, přijde na něj odkaz pro nastavení nového hesla. Zkontroluj také spam.');
+ }catch(error){cloudMessage(error.message||'Odkaz se nepodařilo odeslat.')}finally{button.disabled=false}});
+ const newForm=document.getElementById('cloudNewPasswordForm');
+ newForm?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudNewPasswordButton');button.disabled=true;cloudMessage('Ukládám nové heslo…');try{
+  const password=document.getElementById('cloudNewPassword').value;
+  const {error}=await window.TrainingCloud.client.auth.updateUser({password});if(error)throw error;
+  await window.TrainingCloud.client.auth.signOut();
+  document.getElementById('cloudNewPassword').value='';
+  showCloudLogin('Heslo je nastavené. Přihlas se novým heslem.');
+  history.replaceState(null,'',window.location.pathname+window.location.search);
+ }catch(error){cloudMessage(error.message||'Nové heslo se nepodařilo uložit.')}finally{button.disabled=false}});
+}
+async function bootCloud(){setupCloudRecovery();const form=document.getElementById('cloudLoginForm');form?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudLoginButton');button.disabled=true;cloudMessage('Ověřuji účet…');try{
  if(!window.TrainingCloud)throw new Error('Nepodařilo se načíst klienta Supabase. Obnov stránku nebo zkus připojení k internetu.');
  const {data,error}=await window.TrainingCloud.client.auth.signInWithPassword({email:document.getElementById('cloudEmail').value.trim(),password:document.getElementById('cloudPassword').value});if(error)throw error;await cloudUnlock(data.session);
  }catch(error){cloudMessage(error.message||'Přihlášení se nepodařilo.')}finally{button.disabled=false}});
  if(!window.TrainingCloud){cloudMessage('Klient Supabase se nenačetl. Zkontroluj internetové připojení.');return}
- window.TrainingCloud.client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){cloudActive=false;window.cloudActive=false;document.body.classList.add('cloud-locked');window.setCloudStatus('Odhlášeno','')}});
+ window.TrainingCloud.client.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')showCloudNewPassword();if(event==='SIGNED_OUT'){cloudActive=false;window.cloudActive=false;document.body.classList.add('cloud-locked');window.setCloudStatus('Odhlášeno','')}});
  const {data,error}=await window.TrainingCloud.client.auth.getSession();if(error){cloudMessage(error.message);return}if(data.session)await cloudUnlock(data.session);else cloudMessage('Zadej e-mail a heslo klubu.')}
 async function logoutCloud(){const {error}=await window.TrainingCloud.client.auth.signOut();if(error)alert('Odhlášení se nepodařilo: '+error.message)}
 function downloadPreCloudBackup(){try{const raw=localStorage.getItem(KEY+'_beforeSupabase');if(!raw){alert('Místní záloha nebyla nalezena.');return}const blob=new Blob([JSON.stringify(JSON.parse(raw),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treninkovy_proces_mistni_zaloha.json';a.click();URL.revokeObjectURL(a.href)}catch(e){alert('Místní zálohu se nepodařilo přečíst.')}}
