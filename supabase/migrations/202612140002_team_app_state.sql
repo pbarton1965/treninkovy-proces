@@ -6,6 +6,12 @@ create table if not exists public.team_app_state (
   updated_at timestamptz not null default now()
 );
 alter table public.team_app_state enable row level security;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.teams to authenticated;
+drop policy if exists teams_admin_write on public.teams;
+create policy teams_admin_write on public.teams for all to authenticated
+  using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'))
+  with check (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 drop policy if exists team_app_state_read on public.team_app_state;
 create policy team_app_state_read on public.team_app_state
   for select to authenticated using (public.can_access_team(team_id));
