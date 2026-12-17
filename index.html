@@ -228,7 +228,7 @@ function setCloudForm(active){
 function showCloudRecovery(){
  setCloudForm('reset');
  document.getElementById('cloudResetEmail').value=document.getElementById('cloudEmail').value;
- cloudMessage('Zadej e-mail klubového účtu. Pošleme ti šestimístný ověřovací kód.');
+ cloudMessage('Zadej e-mail klubového účtu. Pošleme ti osmimístný ověřovací kód.');
 }
 function showCloudLogin(message=''){setCloudForm('login');cloudMessage(message)}
 function showCloudNewPassword(){
@@ -243,7 +243,7 @@ function setupCloudRecovery(){
   if(error)throw error;
   document.getElementById('cloudVerifyEmail').value=email;
   setCloudForm('verify');
-  cloudMessage('Pokud je e-mail registrován, přijde zpráva se šestimístným kódem. Zadej kód z nejnovější zprávy.');
+  cloudMessage('Pokud je e-mail registrován, přijde zpráva s osmimístným kódem. Zadej kód z nejnovější zprávy.');
  }catch(error){cloudMessage(error.message||'Kód se nepodařilo odeslat.')}finally{button.disabled=false}});
  const verifyForm=document.getElementById('cloudVerifyRecoveryForm');
  verifyForm?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudVerifyButton');button.disabled=true;cloudMessage('Ověřuji kód…');try{
