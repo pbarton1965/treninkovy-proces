@@ -53,7 +53,7 @@ body.cloud-locked .layout,body.cloud-locked header .top-actions{visibility:hidde
 <main id="main"></main>
 </div>
 <div class="modal-backdrop" id="modal"><div class="modal"><div class="modal-top"><h3 id="modalTitle">Nový záznam</h3><button class="secondary" onclick="closeModal()">Zavřít</button></div><div id="modalBody"></div></div></div>
-<div id="cloudGate" role="dialog" aria-modal="true" aria-labelledby="cloudTitle"><section class="gate-card"><h2 id="cloudTitle">Přihlášení do klubu</h2><p>Klubová data jsou dostupná pouze přihlášeným členům.</p><form id="cloudLoginForm"><div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" required></div><div class="field"><label for="cloudPassword">Heslo</label><input id="cloudPassword" type="password" autocomplete="current-password" required></div><button id="cloudLoginButton">Přihlásit se</button><button type="button" class="gate-link" onclick="showCloudRecovery()">Zapomněli jste heslo?</button></form><form id="cloudResetForm" hidden><div class="field"><label for="cloudResetEmail">E-mail</label><input id="cloudResetEmail" type="email" autocomplete="email" required></div><button id="cloudResetButton">Poslat odkaz pro obnovu</button><button type="button" class="gate-link" onclick="showCloudLogin()">Zpět na přihlášení</button></form><form id="cloudNewPasswordForm" hidden><div class="field"><label for="cloudNewPassword">Nové heslo</label><input id="cloudNewPassword" type="password" autocomplete="new-password" minlength="8" required></div><button id="cloudNewPasswordButton">Uložit nové heslo</button></form><p id="cloudMessage" role="status">Připojuji zabezpečenou databázi…</p></section></div>
+<div id="cloudGate" role="dialog" aria-modal="true" aria-labelledby="cloudTitle"><section class="gate-card"><h2 id="cloudTitle">Přihlášení do klubu</h2><p>Klubová data jsou dostupná pouze přihlášeným členům.</p><form id="cloudLoginForm"><div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" required></div><div class="field"><label for="cloudPassword">Heslo</label><input id="cloudPassword" type="password" autocomplete="current-password" required></div><button id="cloudLoginButton">Přihlásit se</button><button type="button" class="gate-link" onclick="showCloudRecovery()">Zapomněli jste heslo?</button></form><form id="cloudResetForm" hidden><div class="field"><label for="cloudResetEmail">E-mail klubového účtu</label><input id="cloudResetEmail" type="email" autocomplete="email" required></div><button id="cloudResetButton">Poslat ověřovací kód</button><button type="button" class="gate-link" onclick="showCloudLogin()">Zpět na přihlášení</button></form><form id="cloudVerifyRecoveryForm" hidden><div class="field"><label for="cloudVerifyEmail">E-mail klubového účtu</label><input id="cloudVerifyEmail" type="email" autocomplete="email" required></div><div class="field"><label for="cloudRecoveryToken">Šestimístný kód z e-mailu</label><input id="cloudRecoveryToken" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button id="cloudVerifyButton">Ověřit kód</button><button type="button" class="gate-link" onclick="showCloudRecovery()">Poslat nový kód</button></form><form id="cloudNewPasswordForm" hidden><div class="field"><label for="cloudNewPassword">Nové heslo</label><input id="cloudNewPassword" type="password" autocomplete="new-password" minlength="8" required></div><button id="cloudNewPasswordButton">Uložit nové heslo</button></form><p id="cloudMessage" role="status">Připojuji zabezpečenou databázi…</p></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script><script src="./supabase-cloud.js"></script>
 <script>
 const KEY='treninkovyProcesApp_v1';
@@ -222,40 +222,51 @@ async function cloudUnlock(session){try{
  }catch(error){cloudMessage(error.message||'Nepodařilo se načíst klubová data.');window.setCloudStatus('Chyba připojení','error')}}
 let recoverySessionAvailable=false;
 function setCloudForm(active){
- const forms={login:document.getElementById('cloudLoginForm'),reset:document.getElementById('cloudResetForm'),password:document.getElementById('cloudNewPasswordForm')};
+ const forms={login:document.getElementById('cloudLoginForm'),reset:document.getElementById('cloudResetForm'),verify:document.getElementById('cloudVerifyRecoveryForm'),password:document.getElementById('cloudNewPasswordForm')};
  for(const [name,form] of Object.entries(forms)) if(form) form.hidden=name!==active;
 }
 function showCloudRecovery(){
  setCloudForm('reset');
  document.getElementById('cloudResetEmail').value=document.getElementById('cloudEmail').value;
- cloudMessage('Zadej e-mail klubového účtu. Pošleme ti jednorázový odkaz. Nové heslo nastavíš až po otevření odkazu v e-mailu.');
+ cloudMessage('Zadej e-mail klubového účtu. Pošleme ti šestimístný ověřovací kód.');
 }
 function showCloudLogin(message=''){setCloudForm('login');cloudMessage(message)}
 function showCloudNewPassword(){
- if(!recoverySessionAvailable){showCloudLogin('Odkaz pro obnovu není ověřený nebo už vypršel. Požádej o nový odkaz.');return}
- setCloudForm('password');cloudMessage('Odkaz je ověřený. Zadej nové heslo (alespoň 8 znaků).');
+ if(!recoverySessionAvailable){showCloudLogin('Nejprve ověř šestimístný kód z e-mailu.');return}
+ setCloudForm('password');cloudMessage('Kód je ověřený. Zadej nové heslo (alespoň 8 znaků).');
 }
 function setupCloudRecovery(){
  const resetForm=document.getElementById('cloudResetForm');
- resetForm?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudResetButton');button.disabled=true;cloudMessage('Odesílám odkaz…');try{
+ resetForm?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudResetButton');button.disabled=true;cloudMessage('Odesílám ověřovací kód…');try{
   const email=document.getElementById('cloudResetEmail').value.trim();
-  const redirectTo=window.location.origin+window.location.pathname+'?reset-password=1';
-  const {error}=await window.TrainingCloud.client.auth.resetPasswordForEmail(email,{redirectTo});
+  const {error}=await window.TrainingCloud.client.auth.resetPasswordForEmail(email);
   if(error)throw error;
-  cloudMessage('Pokud je e-mail registrován, přijde odkaz pro nastavení nového hesla. Otevři nejnovější e-mail na stejném zařízení a ve stejném prohlížeči. Zkontroluj také spam.');
- }catch(error){cloudMessage(error.message||'Odkaz se nepodařilo odeslat.')}finally{button.disabled=false}});
+  document.getElementById('cloudVerifyEmail').value=email;
+  setCloudForm('verify');
+  cloudMessage('Pokud je e-mail registrován, přijde zpráva se šestimístným kódem. Zadej kód z nejnovější zprávy.');
+ }catch(error){cloudMessage(error.message||'Kód se nepodařilo odeslat.')}finally{button.disabled=false}});
+ const verifyForm=document.getElementById('cloudVerifyRecoveryForm');
+ verifyForm?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudVerifyButton');button.disabled=true;cloudMessage('Ověřuji kód…');try{
+  const email=document.getElementById('cloudVerifyEmail').value.trim();
+  const token=document.getElementById('cloudRecoveryToken').value.trim();
+  const {data,error}=await window.TrainingCloud.client.auth.verifyOtp({email,token,type:'recovery'});
+  if(error)throw error;
+  if(!data.session)throw new Error('Supabase nevrátil ověřenou relaci. Pošli nový kód a zkus to znovu.');
+  recoverySessionAvailable=true;
+  showCloudNewPassword();
+ }catch(error){cloudMessage(error.message||'Kód není platný nebo vypršel. Vyžádej si nový.')}finally{button.disabled=false}});
  const newForm=document.getElementById('cloudNewPasswordForm');
- newForm?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudNewPasswordButton');button.disabled=true;cloudMessage('Ověřuji obnovovací relaci…');try{
+ newForm?.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('cloudNewPasswordButton');button.disabled=true;cloudMessage('Ukládám nové heslo…');try{
   const {data:sessionData,error:sessionError}=await window.TrainingCloud.client.auth.getSession();
   if(sessionError)throw sessionError;
-  if(!sessionData.session||!recoverySessionAvailable)throw new Error('Auth session missing. Odkaz pro obnovu otevři znovu nebo si vyžádej nový.');
+  if(!sessionData.session||!recoverySessionAvailable)throw new Error('Ověřovací relace chybí. Ověř znovu kód z e-mailu.');
   const password=document.getElementById('cloudNewPassword').value;
   if(password.length<8)throw new Error('Heslo musí mít alespoň 8 znaků.');
   const {error}=await window.TrainingCloud.client.auth.updateUser({password});if(error)throw error;
   recoverySessionAvailable=false;
   await window.TrainingCloud.client.auth.signOut();
   document.getElementById('cloudNewPassword').value='';
-  history.replaceState(null,'',window.location.pathname+window.location.search.replace(/([?&])reset-password=1(&|$)/,'$1').replace(/[?&]$/,''));
+  document.getElementById('cloudRecoveryToken').value='';
   showCloudLogin('Heslo bylo změněno. Nyní se přihlas novým heslem.');
  }catch(error){cloudMessage(error.message||'Nové heslo se nepodařilo uložit.')}finally{button.disabled=false}});
 }
