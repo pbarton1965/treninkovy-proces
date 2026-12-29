@@ -37,6 +37,7 @@ body.cloud-locked .layout,body.cloud-locked header .top-actions{visibility:hidde
  <div class="brand"><div class="logo">⚽</div><div><h1>Tréninkový proces</h1></div></div>
  <div id="cloudStatus" role="status">Připojuji Supabase…</div><div class="top-actions"><a class="btn" href="https://tjsokolmladavozice.cz/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Web Sokola</a><button class="secondary" onclick="exportAll()">Export dat CSV</button><button onclick="window.print()">Tisk / PDF</button></div>
 </header>
+<div id="unsyncedBanner" hidden style="display:none;background:#7f1d1d;color:#fff;padding:10px 16px;font-weight:600;gap:12px;align-items:center;flex-wrap:wrap"><span>⚠ Změny nejsou uložené v cloudu. Jsou zálohované v tomto zařízení – nezavírej aplikaci, dokud se uložení nepodaří.</span><button type="button" class="secondary" onclick="retryCloudSave()">Zkusit uložit znovu</button></div>
 <div class="layout">
 <nav id="nav">
  <div class="nav-label">Řízení týmu</div>
@@ -75,7 +76,20 @@ try{
   localStorage.setItem(KEY,JSON.stringify(db));
  }
 }catch(err){console.warn('Úvodní data Sokola nebylo možné automaticky doplnit:',err)}
-function save(){if(window.cloudActive){window.TrainingCloud.persist(db,window.setCloudStatus).catch(()=>{})}else{localStorage.setItem(KEY,JSON.stringify(db))}}
+const PENDING_CLOUD_KEY=KEY+'_pendingCloud';
+function saveLocalBackup(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
+function setUnsyncedBanner(show){const b=document.getElementById('unsyncedBanner');if(b){b.hidden=!show;b.style.display=show?'flex':'none'}}
+function markCloudPending(){try{localStorage.setItem(PENDING_CLOUD_KEY,new Date().toISOString())}catch(e){}}
+function markCloudSynced(){try{localStorage.removeItem(PENDING_CLOUD_KEY)}catch(e){}setUnsyncedBanner(false)}
+function retryCloudSave(){if(window.cloudActive)save()}
+function save(){
+ saveLocalBackup();
+ if(!window.cloudActive)return;
+ markCloudPending();
+ window.TrainingCloud.persist(db,window.setCloudStatus)
+  .then(()=>{saveLocalBackup();markCloudSynced()})
+  .catch(()=>{saveLocalBackup();markCloudPending();setUnsyncedBanner(true);if(window.setCloudStatus)window.setCloudStatus('⚠ Data nejsou uložená v cloudu – jsou zálohovaná v tomto zařízení. Zkontroluj připojení a zkus uložení znovu.','error')});
+}
 function id(){return Math.random().toString(36).slice(2,10)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function ja(v){return esc(String(v??'').replace(/[\\'"<>&\n\r\u2028\u2029]/g,c=>'\\x'+c.charCodeAt(0).toString(16).padStart(2,'0')))}
@@ -156,7 +170,14 @@ function saveAttendance(e,tid){e.preventDefault();let records=[...document.query
 function openTeam(tid){let t=db.teams.find(x=>x.id===tid)||{};showModal(tid?'Upravit družstvo':'Přidat družstvo',`<form onsubmit="saveTeam(event,'${ja(tid||'')}')"><div class="form-grid">${field('Název družstva','teamname','text',t.name||'','required')}${selectField('Kategorie','teamcat',[{value:'Dospělí',label:'Dospělí'},{value:'Mládež',label:'Mládež'},{value:'Dorost',label:'Dorost'},{value:'Starší žáci',label:'Starší žáci'},{value:'Mladší žáci',label:'Mladší žáci'},{value:'Přípravka',label:'Přípravka'},{value:'Jiné',label:'Jiné'}],t.category||'Dospělí')}</div><div class="form-actions"><button type="button" class="secondary" onclick="closeModal()">Zrušit</button><button>Uložit družstvo</button></div></form>`)}
 function saveTeam(e,tid){e.preventDefault();let name=val('teamname').trim();if(!name){alert('Vyplň název družstva.');return}let t=db.teams.find(x=>x.id===tid);if(t){t.name=name;t.category=val('teamcat')}else{t={id:id(),name,category:val('teamcat')};db.teams.push(t)}db.selectedTeam=t.id;save();closeModal();render()}
 function selectTeam(tid){db.selectedTeam=tid;save();render()}
-function deleteTeam(tid){if(!confirm('Smazat družstvo? Hráči a záznamy zůstanou v datech.'))return;db.teams=db.teams.filter(t=>t.id!==tid);if(db.selectedTeam===tid)db.selectedTeam=db.teams[0]?.id||'';save();render()}
+function deleteTeam(tid){
+ const t=db.teams.find(x=>x.id===tid);if(!t)return;
+ const trainingIds=new Set(db.trainings.filter(x=>x.teamId===tid).map(x=>x.id));
+ const counts=`${db.players.filter(x=>x.teamId===tid).length} hráčů, ${db.matches.filter(x=>x.teamId===tid).length} zápasů, ${trainingIds.size} tréninků`;
+ const typed=prompt(`Opravdu smazat družstvo „${t.name}“?\n\nZ cloudu i z tohoto zařízení zmizí záznamy tohoto družstva (${counts}). Tuto akci nelze vrátit.\n\nPro potvrzení napiš přesný název družstva:`);
+ if(typed!==t.name){if(typed!==null)alert('Název nesouhlasí, družstvo nebylo smazáno.');return}
+ db.teams=db.teams.filter(x=>x.id!==tid);if(db.selectedTeam===tid)db.selectedTeam=db.teams[0]?.id||'';save();render();
+}
 function openStanding(){showModal('Přidat soupeře do tabulky',`<form onsubmit="saveStanding(event)"><div class="form-grid">${selectField('Naše družstvo','stteam',db.teams.map(t=>({value:t.id,label:t.name})),db.selectedTeam)}${field('Název soupeře','stname','text','','required')}${field('Odehrané zápasy','stp','number',0,'min="0"')}${field('Výhry','stw','number',0,'min="0"')}${field('Remízy','std','number',0,'min="0"')}${field('Prohry','stl','number',0,'min="0"')}${field('Vstřelené góly','stgf','number',0,'min="0"')}${field('Obdržené góly','stga','number',0,'min="0"')}${field('Body','stpts','number',0,'min="0"')}</div><div class="form-actions"><button type="button" class="secondary" onclick="closeModal()">Zrušit</button><button>Uložit soupeře</button></div></form>`)}
 function saveStanding(e){e.preventDefault();db.standings.push({id:id(),teamId:val('stteam'),name:val('stname'),p:+val('stp'),w:+val('stw'),d:+val('std'),l:+val('stl'),gf:+val('stgf'),ga:+val('stga'),pts:+val('stpts')});save();closeModal();render()}
 function deleteRecord(key,rid){if(!confirm('Opravdu smazat tento záznam?'))return;db[key]=db[key].filter(x=>x.id!==rid);save();render()}
@@ -168,7 +189,31 @@ function exportCSV(name,rows){let csv=rows.map(r=>r.map(csvCell).join(';')).join
 function exportAll(){exportCSV('treninkovy_proces_hraci.csv',[['Jméno','Číslo','Datum narození','Pozice','Družstvo'],...db.players.map(p=>[p.name,p.number,p.birth,p.position,teamName(p.teamId)])]);}
 function exportStats(){let tid=document.getElementById('statsTeamFilter')?.value||db.selectedTeam;let teamPlayers=db.players.filter(p=>p.teamId===tid);exportCSV('statistiky_'+(teamName(tid).replace(/[^a-z0-9]+/gi,'_'))+'.csv',[['Hráč','Družstvo','Zápasy','Minuty','Góly','Asistence','ŽK','ČK'],...teamPlayers.map(p=>{let s=playerStats(p.id);return[p.name,teamName(p.teamId),s.games,s.minutes,s.goals,s.assists,s.yellow,s.red]})])}
 function backupJSON(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treninkovy_proces_zaloha.json';a.click();URL.revokeObjectURL(a.href)}
-function restoreJSON(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.teams||!d.players)throw Error();db=d;save();render();alert('Záloha byla obnovena.')}catch(e){alert('Soubor není platná záloha aplikace.')}};r.readAsText(file)}
+function restoreJSON(file){
+ if(!file)return;
+ let r=new FileReader();
+ r.onload=()=>{
+  try{
+   let d=JSON.parse(r.result);
+   if(!d||!Array.isArray(d.teams)||!Array.isArray(d.players))throw Error();
+   const backupIds=new Set(d.teams.map(t=>t.id));
+   const currentIds=new Set(db.teams.map(t=>t.id));
+   const removed=db.teams.filter(t=>!backupIds.has(t.id));
+   const replaced=db.teams.filter(t=>backupIds.has(t.id));
+   const added=d.teams.filter(t=>!currentIds.has(t.id));
+   const list=a=>a.length?a.map(t=>'• '+t.name).join('\n'):'• žádné';
+   const msg='Obnovit zálohu? Současná data budou nahrazena daty ze zálohy.\n\n'
+    +'Družstva, která záloha přepíše:\n'+list(replaced)+'\n\n'
+    +'Družstva, která v záloze chybí a budou SMAZÁNA i z cloudu:\n'+list(removed)+'\n\n'
+    +'Družstva, která záloha přidá:\n'+list(added);
+   if(!confirm(msg))return;
+   if(prompt('Pro potvrzení obnovy napiš OBNOVIT:')!=='OBNOVIT'){alert('Obnova byla zrušena, data se nezměnila.');return}
+   try{localStorage.setItem(KEY+'_beforeRestore',JSON.stringify(db))}catch(e){}
+   db=d;save();render();alert('Záloha byla obnovena.');
+  }catch(e){alert('Soubor není platná záloha aplikace.')}
+ };
+ r.readAsText(file);
+}
 function mergeJSON(file){
  if(!file)return;
  const input=document.getElementById('mergeFile');
@@ -225,7 +270,15 @@ async function cloudUnlock(session){try{
  if(profileError)throw profileError;if(!profile||!['admin','coach','assistant'].includes(profile.role))throw new Error('Účet nemá přiřazený profil v klubu.');
  const localCopy=localStorage.getItem(KEY)||JSON.stringify(db);if(!localStorage.getItem(KEY+'_beforeSupabase'))localStorage.setItem(KEY+'_beforeSupabase',localCopy);
  const remote=await window.TrainingCloud.load();if(!remote.teams.length)throw new Error('V cloudu zatím nejsou připravena data družstva. Nejdříve je třeba spustit SQL migraci 202612140002.');
- db=remote;cloudActive=true;window.cloudActive=true;document.body.classList.remove('cloud-locked');window.cloudUserEmail=session.user.email||profile.display_name||'přihlášený uživatel';window.setCloudStatus('Připojeno k Supabase','ok');cloudMessage('');render();
+ if(localStorage.getItem(PENDING_CLOUD_KEY)){
+   try{
+    const localDb=JSON.parse(localCopy);
+    if(localDb&&Array.isArray(localDb.teams)&&localDb.teams.length&&confirm('V tomto zařízení jsou změny, které se minule nepodařilo uložit do cloudu.\n\nOK = použít tyto změny a uložit je do cloudu teď.\nZrušit = načíst data z cloudu (neuložené změny zůstanou jen v místní záloze).')){
+     db=localDb;cloudActive=true;window.cloudActive=true;document.body.classList.remove('cloud-locked');window.cloudUserEmail=session.user.email||profile.display_name||'přihlášený uživatel';cloudMessage('');render();save();return;
+    }
+   }catch(e){}
+  }
+  db=remote;cloudActive=true;window.cloudActive=true;document.body.classList.remove('cloud-locked');window.cloudUserEmail=session.user.email||profile.display_name||'přihlášený uživatel';window.setCloudStatus('Připojeno k Supabase','ok');cloudMessage('');render();
  }catch(error){cloudMessage(error.message||'Nepodařilo se načíst klubová data.');window.setCloudStatus('Chyba připojení','error')}}
 let recoverySessionAvailable=false;
 function setCloudForm(active){
