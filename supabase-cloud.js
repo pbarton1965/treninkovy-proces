@@ -135,5 +135,45 @@
     return saveQueue;
   }
 
-  window.TrainingCloud = {client, load, persist};
+  // Fotky hráčů v soukromém bucketu player-photos (migrace 202612140001).
+  // Cesta je <team_id>/<player_id>.jpg, protože politiky úložiště odvozují
+  // přístup k družstvu z první složky cesty.
+  const PHOTO_BUCKET = 'player-photos';
+  const signedPhotoUrls = new Map();
+
+  function dataUrlToBlob(dataUrl) {
+    const [head, base64] = String(dataUrl).split(',');
+    const type = (head.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+    const bytes = atob(base64 || '');
+    const array = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
+    return new Blob([array], {type});
+  }
+
+  async function uploadPlayerPhoto(teamId, playerId, dataUrl) {
+    const path = teamId + '/' + playerId + '.jpg';
+    const {error} = await client.storage.from(PHOTO_BUCKET).upload(path, dataUrlToBlob(dataUrl), {
+      upsert: true, contentType: 'image/jpeg', cacheControl: '3600'
+    });
+    if (error) throw error;
+    signedPhotoUrls.delete(path);
+    return path;
+  }
+
+  async function playerPhotoUrl(path) {
+    const cached = signedPhotoUrls.get(path);
+    if (cached && cached.expiresAt > Date.now() + 60000) return cached.url;
+    const {data, error} = await client.storage.from(PHOTO_BUCKET).createSignedUrl(path, 3600);
+    if (error) throw error;
+    signedPhotoUrls.set(path, {url: data.signedUrl, expiresAt: Date.now() + 3600000});
+    return data.signedUrl;
+  }
+
+  async function removePlayerPhoto(path) {
+    signedPhotoUrls.delete(path);
+    const {error} = await client.storage.from(PHOTO_BUCKET).remove([path]);
+    if (error) throw error;
+  }
+
+  window.TrainingCloud = {client, load, persist, uploadPlayerPhoto, playerPhotoUrl, removePlayerPhoto};
 })();
