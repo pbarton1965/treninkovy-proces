@@ -302,7 +302,7 @@ async function cloudUnlock(session){try{
     }
    }catch(e){}
   }
-  db=remote;cloudActive=true;window.cloudActive=true;document.body.classList.remove('cloud-locked');window.cloudUserEmail=session.user.email||profile.display_name||'přihlášený uživatel';window.setCloudStatus('Připojeno k Supabase','ok');cloudMessage('');render();
+  db=remote;cloudActive=true;window.cloudActive=true;document.body.classList.remove('cloud-locked');window.cloudUserEmail=session.user.email||profile.display_name||'přihlášený uživatel';window.setCloudStatus('','ok');cloudMessage('');render();
  }catch(error){cloudMessage(error.message||'Nepodařilo se načíst klubová data.');window.setCloudStatus('Chyba připojení','error')}}
 let recoverySessionAvailable=false;
 function setCloudForm(active){
