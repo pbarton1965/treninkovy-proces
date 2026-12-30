@@ -82,13 +82,37 @@ function setUnsyncedBanner(show){const b=document.getElementById('unsyncedBanner
 function markCloudPending(){try{localStorage.setItem(PENDING_CLOUD_KEY,new Date().toISOString())}catch(e){}}
 function markCloudSynced(){try{localStorage.removeItem(PENDING_CLOUD_KEY)}catch(e){}setUnsyncedBanner(false)}
 function retryCloudSave(){if(window.cloudActive)save()}
+let cloudConflictOpen=false;
+async function resolveCloudConflict(error){
+ if(cloudConflictOpen)return;
+ cloudConflictOpen=true;
+ try{
+  const teamName=(error&&error.teamName)||'družstva';
+  const overwrite=confirm('Data družstva „'+teamName+'“ mezitím v cloudu změnil někdo jiný (například druhý trenér). Tvoje změny se zatím neuložily, aby jeho práci tiše nepřepsaly.\n\nOK = přesto přepsat cloud tvými daty (změny druhého trenéra se ztratí).\nZrušit = načíst nejnovější data z cloudu (tvoje neuložené změny se zahodí; jejich kopie zůstane v místní záloze tohoto zařízení).');
+  if(overwrite){
+   await window.TrainingCloud.persist(db,window.setCloudStatus,{force:true});
+   saveLocalBackup();markCloudSynced();
+  }else{
+   try{localStorage.setItem(KEY+'_beforeConflictReload',JSON.stringify(db))}catch(e){}
+   const remote=await window.TrainingCloud.load();
+   if(remote&&Array.isArray(remote.teams)&&remote.teams.length){db=remote;saveLocalBackup();markCloudSynced();render();if(window.setCloudStatus)window.setCloudStatus('Načtena nejnovější data z cloudu','ok')}
+  }
+ }catch(e){
+  saveLocalBackup();markCloudPending();setUnsyncedBanner(true);
+  if(window.setCloudStatus)window.setCloudStatus('⚠ Data nejsou uložená v cloudu – jsou zálohovaná v tomto zařízení. Zkontroluj připojení a zkus uložení znovu.','error');
+ }finally{cloudConflictOpen=false}
+}
 function save(){
  saveLocalBackup();
  if(!window.cloudActive)return;
  markCloudPending();
  window.TrainingCloud.persist(db,window.setCloudStatus)
   .then(()=>{saveLocalBackup();markCloudSynced()})
-  .catch(()=>{saveLocalBackup();markCloudPending();setUnsyncedBanner(true);if(window.setCloudStatus)window.setCloudStatus('⚠ Data nejsou uložená v cloudu – jsou zálohovaná v tomto zařízení. Zkontroluj připojení a zkus uložení znovu.','error')});
+  .catch(error=>{
+   saveLocalBackup();markCloudPending();setUnsyncedBanner(true);
+   if(error&&error.code==='CLOUD_CONFLICT'){resolveCloudConflict(error);return}
+   if(window.setCloudStatus)window.setCloudStatus('⚠ Data nejsou uložená v cloudu – jsou zálohovaná v tomto zařízení. Zkontroluj připojení a zkus uložení znovu.','error');
+  });
 }
 function id(){return Math.random().toString(36).slice(2,10)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
