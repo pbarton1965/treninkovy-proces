@@ -4,12 +4,12 @@
   let saveQueue = Promise.resolve();
   const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
 
-  const keys = ['teams','players','matches','trainings','standings','attendance','ratings'];
+  const keys = ['teams','players','matches','trainings','standings','attendance','ratings','photos'];
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const signature = (x) => JSON.stringify(x);
 
   function joinRows(rows) {
-    const merged = {teams:[], players:[], matches:[], trainings:[], standings:[], attendance:[], ratings:[]};
+    const merged = {teams:[], players:[], matches:[], trainings:[], standings:[], attendance:[], ratings:[], photos:[]};
     for (const row of rows) {
       const part = row.data || {};
       for (const key of keys) if (Array.isArray(part[key])) merged[key].push(...part[key]);
@@ -30,6 +30,7 @@
       standings: (state.standings || []).filter(x => x.teamId === team.id),
       attendance: (state.attendance || []).filter(x => trainingIds.has(x.trainingId)),
       ratings: (state.ratings || []).filter(x => x.teamId === team.id),
+      photos: (state.photos || []).filter(x => x.teamId === team.id),
       selectedTeam: team.id,
       ...(state.importInfo ? {importInfo: state.importInfo} : {})
     };
@@ -175,5 +176,17 @@
     if (error) throw error;
   }
 
-  window.TrainingCloud = {client, load, persist, uploadPlayerPhoto, playerPhotoUrl, removePlayerPhoto};
+  // Týmové foto a momentky: stejný soukromý bucket i politiky (přístup podle
+  // první složky cesty = družstvo), cesta je <team_id>/<soubor>.jpg.
+  async function uploadPhoto(path, dataUrl) {
+    const {error} = await client.storage.from(PHOTO_BUCKET).upload(path, dataUrlToBlob(dataUrl), {
+      upsert: true, contentType: 'image/jpeg', cacheControl: '3600'
+    });
+    if (error) throw error;
+    signedPhotoUrls.delete(path);
+    return path;
+  }
+
+  window.TrainingCloud = {client, load, persist, uploadPlayerPhoto, playerPhotoUrl, removePlayerPhoto,
+    uploadPhoto, photoUrl: playerPhotoUrl, removePhoto: removePlayerPhoto};
 })();

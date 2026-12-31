@@ -161,6 +161,20 @@ html[data-theme="dark"] .cloud-user{color:var(--muted)}
  html[data-theme="dark"] .statbar span{background:#27915c}
  html[data-theme="dark"] .player-avatar{background:#e7efe9;color:#176b45}
 }
+
+/* Sekce Fotografie: foto mužstva a momentky */
+.team-photo{width:100%;max-height:520px;object-fit:cover;border-radius:12px;display:block;background:#e7efe9}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.photo-card{margin:0;display:flex;flex-direction:column;gap:6px}
+.photo-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:#e7efe9}
+.photo-card figcaption{font-size:12px;color:var(--muted);min-height:15px}
+.photo-open{padding:0;background:none;border:0;min-height:0;width:100%;cursor:zoom-in}
+.photo-delete{align-self:flex-start;min-height:36px;padding:7px 12px;font-size:12px}
+.photo-full{width:100%;max-height:75vh;object-fit:contain;border-radius:10px;display:block;background:#0a0d0b}
+.photo-missing{display:grid;place-items:center;font-size:34px;min-height:160px;color:var(--muted)}
+html[data-theme="dark"] .team-photo,html[data-theme="dark"] .photo-thumb{background:#101a13}
+@media(max-width:900px){nav button,nav .nav-link{min-width:60px}}
+@media(max-width:520px){.photo-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.team-photo{max-height:340px}}
 </style>
 </head>
 <body class="cloud-locked">
@@ -182,6 +196,7 @@ html[data-theme="dark"] .cloud-user{color:var(--muted)}
  <button data-page="lineup">♧ Sestava</button>
  <button data-page="stats">▤ Statistiky</button>
  <button data-page="standings">☷ Tabulka soutěže</button>
+ <button data-page="photos">▧ Fotografie</button>
  <div class="nav-label">Nastavení</div><button data-page="settings">⚙ Správa klubu</button>
 </nav>
 <main id="main"></main>
@@ -194,7 +209,7 @@ const KEY='treninkovyProcesApp_v1';
 const seed={"teams":[{"id":"team_mvozice_a_2026","name":"TJ Sokol Mladá Vožice – A tým","category":"Dospělí · 6. liga skupina B","source":"https://www.fotbal.cz/souteze/club/club/94ae96f6-cf3c-47bf-b42b-8abc9c635378"}],"players":[],"matches":[{"id":"web_20260814_mvozice_1","teamId":"team_mvozice_a_2026","opponent":"TJ Sokol Sepekov","date":"2026-08-14","time":"18:00","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"Mladá Vožice","home":"Domácí","status":"Odehráno","goalsFor":0,"goalsAgainst":0,"events":[],"lineup":[],"minutes":{},"round":"2. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20260822_mvozice_2","teamId":"team_mvozice_a_2026","opponent":"TJ Lokomotiva České Budějovice","date":"2026-08-22","time":"10:15","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"TJ Lokomotiva České Budějovice","home":"Venku","status":"Odehráno","goalsFor":3,"goalsAgainst":0,"events":[],"lineup":[],"minutes":{},"round":"3. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20260830_mvozice_3","teamId":"team_mvozice_a_2026","opponent":"SK Rudolfov","date":"2026-08-30","time":"17:00","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"Mladá Vožice","home":"Domácí","status":"Odehráno","goalsFor":1,"goalsAgainst":1,"events":[],"lineup":[],"minutes":{},"round":"4. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20260906_mvozice_4","teamId":"team_mvozice_a_2026","opponent":"SK Kavas Větrovy","date":"2026-09-06","time":"15:00","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"SK Kavas Větrovy","home":"Venku","status":"Odehráno","goalsFor":2,"goalsAgainst":6,"events":[],"lineup":[],"minutes":{},"round":"5. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20260912_mvozice_5","teamId":"team_mvozice_a_2026","opponent":"SK Lišov","date":"2026-09-12","time":"17:00","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"Mladá Vožice","home":"Domácí","status":"Odehráno","goalsFor":4,"goalsAgainst":1,"events":[],"lineup":[],"minutes":{},"round":"6. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20260920_mvozice_6","teamId":"team_mvozice_a_2026","opponent":"Sokol Suchdol nad Lužnicí","date":"2026-09-20","time":"16:30","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"Sokol Suchdol nad Lužnicí","home":"Venku","status":"Odehráno","goalsFor":3,"goalsAgainst":2,"events":[],"lineup":[],"minutes":{},"round":"7. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20260927_mvozice_7","teamId":"team_mvozice_a_2026","opponent":"1. FC Jistebnice","date":"2026-09-27","time":"16:30","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"Mladá Vožice","home":"Domácí","status":"Odehráno","goalsFor":2,"goalsAgainst":3,"events":[],"lineup":[],"minutes":{},"round":"8. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20261003_mvozice_8","teamId":"team_mvozice_a_2026","opponent":"TJ ZD Kovářov","date":"2026-10-03","time":"10:00","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"TJ ZD Kovářov","home":"Venku","status":"Odehráno","goalsFor":2,"goalsAgainst":3,"events":[],"lineup":[],"minutes":{},"round":"9. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20261010_mvozice_9","teamId":"team_mvozice_a_2026","opponent":"TJ Spartak Trhové Sviny","date":"2026-10-10","time":"16:00","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"TJ Spartak Trhové Sviny","home":"Venku","status":"Odehráno","goalsFor":0,"goalsAgainst":3,"events":[],"lineup":[],"minutes":{},"round":"10. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20261017_mvozice_10","teamId":"team_mvozice_a_2026","opponent":"FK Olympie Týn nad Vltavou","date":"2026-10-17","time":"15:30","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"Mladá Vožice","home":"Domácí","status":"Odehráno","goalsFor":2,"goalsAgainst":1,"events":[],"lineup":[],"minutes":{},"round":"11. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20261025_mvozice_11","teamId":"team_mvozice_a_2026","opponent":"FC Chýnov","date":"2026-10-25","time":"14:30","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"FC Chýnov","home":"Venku","status":"Odehráno","goalsFor":1,"goalsAgainst":1,"events":[],"lineup":[],"minutes":{},"round":"12. kolo","source":"https://prales-liga.cz/klub/6-mv-a"},{"id":"web_20261031_mvozice_12","teamId":"team_mvozice_a_2026","opponent":"TJ Lokomotiva Veselí nad Lužnicí","date":"2026-10-31","time":"14:00","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"Mladá Vožice","home":"Domácí","status":"Naplánováno","events":[],"lineup":[],"minutes":{},"round":"13. kolo","source":"https://www.sportmap.cz/rozpis/fotbal/TJ-Sokol-Mlada-Vozice-zs_c3170141"},{"id":"web_20261107_mvozice_13","teamId":"team_mvozice_a_2026","opponent":"FK Dačice","date":"2026-11-07","time":"14:00","competition":"6. liga skupina B Jč. KFS · 2026/2027","place":"Dačice","home":"Venku","status":"Naplánováno","events":[],"lineup":[],"minutes":{},"round":"1. kolo – přeložené utkání","source":"https://www.sportmap.cz/rozpis/fotbal/TJ-Sokol-Mlada-Vozice-zs_c3170141"}],"trainings":[],"standings":[{"teamId":"team_mvozice_a_2026","name":"FK Dačice","p":11,"w":null,"d":null,"l":null,"gf":48,"ga":19,"pts":27},{"teamId":"team_mvozice_a_2026","name":"TJ Spartak Trhové Sviny","p":11,"w":null,"d":null,"l":null,"gf":23,"ga":21,"pts":22},{"teamId":"team_mvozice_a_2026","name":"SK Rudolfov","p":11,"w":null,"d":null,"l":null,"gf":19,"ga":11,"pts":21},{"teamId":"team_mvozice_a_2026","name":"FK Olympie Týn nad Vltavou","p":11,"w":null,"d":null,"l":null,"gf":30,"ga":23,"pts":21},{"teamId":"team_mvozice_a_2026","name":"TJ ZD Kovářov","p":11,"w":null,"d":null,"l":null,"gf":29,"ga":29,"pts":20},{"teamId":"team_mvozice_a_2026","name":"TJ Sokol Sepekov","p":11,"w":null,"d":null,"l":null,"gf":25,"ga":18,"pts":19},{"teamId":"team_mvozice_a_2026","name":"FC Chýnov","p":11,"w":null,"d":null,"l":null,"gf":17,"ga":17,"pts":14},{"teamId":"team_mvozice_a_2026","name":"SK Kavas Větrovy","p":11,"w":null,"d":null,"l":null,"gf":21,"ga":22,"pts":12},{"teamId":"team_mvozice_a_2026","name":"Sokol Suchdol nad Lužnicí","p":11,"w":null,"d":null,"l":null,"gf":22,"ga":29,"pts":12},{"teamId":"team_mvozice_a_2026","name":"TJ Lokomotiva České Budějovice","p":11,"w":null,"d":null,"l":null,"gf":18,"ga":28,"pts":12},{"teamId":"team_mvozice_a_2026","name":"1. FC Jistebnice","p":11,"w":null,"d":null,"l":null,"gf":15,"ga":27,"pts":11},{"teamId":"team_mvozice_a_2026","name":"TJ Lokomotiva Veselí nad Lužnicí","p":11,"w":null,"d":null,"l":null,"gf":19,"ga":27,"pts":9},{"teamId":"team_mvozice_a_2026","name":"SK Lišov","p":11,"w":null,"d":null,"l":null,"gf":17,"ga":30,"pts":4}],"attendance":[],"ratings":[],"selectedTeam":"team_mvozice_a_2026","importInfo":{"season":"2026/2027","club":"TJ Sokol Mladá Vožice","competition":"6. liga skupina B Jč. KFS","generated":"2026-10-28","sources":["https://www.fotbal.cz/souteze/club/club/94ae96f6-cf3c-47bf-b42b-8abc9c635378","https://prales-liga.cz/klub/6-mv-a","https://www.sportmap.cz/rozpis/fotbal/TJ-Sokol-Mlada-Vozice-zs_c3170141"],"notes":"Import veřejně dostupných výsledků a rozpisu. Soupiska není importována jako aktivní, protože veřejně nalezená jména pocházejí také ze starších zápisů a nejde ověřit aktuální registraci. Tabulka soupeřů uvádí počet zápasů, skóre a body; V/R/P nejsou ve zdroji ověřeny a aplikace je zobrazí jako —. Veřejná tabulka a součet jednotlivých výsledků si v některých údajích odporují; záznamy zápasů jsou ponechány podle výsledkové stránky a je vhodné ověřit tabulku proti oficiálnímu IS FAČR."}};
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){db=seed}
 if(!db||typeof db!=='object')db=JSON.parse(JSON.stringify(seed));
-for(const k of ['teams','players','matches','trainings','standings','attendance','ratings']){
+for(const k of ['teams','players','matches','trainings','standings','attendance','ratings','photos']){
  if(!Array.isArray(db[k]))db[k]=[];
 }
 if(!db.selectedTeam||!db.teams.some(t=>t.id===db.selectedTeam))db.selectedTeam=db.teams[0]?.id||'';
@@ -273,13 +288,124 @@ function teamSelect(id='teamId',value=db.selectedTeam){return `<select id="${id}
 function render(){
  document.querySelectorAll('#nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
  const root=document.getElementById('main');
- const views={dashboard,calendar,players,matches,training,lineup,stats,standings,settings};
+ const views={dashboard,calendar,players,matches,training,lineup,stats,standings,photos,settings};
  root.innerHTML=(views[page]||dashboard)();
  hydratePlayerPhotos();
  updateBackupReminder();
 }
 let page='dashboard';
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;page=b.dataset.page;render()});
+/* Sekce Fotografie: foto mužstva a momentky vybraného družstva.
+   Soubory jsou v soukromém Supabase Storage (stejný bucket jako fotky hráčů,
+   přístup podle družstva), v datech družstva zůstávají jen odkazy a popisky. */
+function teamPhotoEntries(){return (db.photos||[]).filter(x=>x.teamId===db.selectedTeam)}
+function photoImg(entry,cls){if(safePhoto(entry?.photo))return `<img class="${cls}" src="${esc(safePhoto(entry.photo))}" alt="${esc(entry.caption||'Fotografie družstva')}">`;if(safePhotoPath(entry?.photoPath))return `<img class="${cls}" data-photo-path="${esc(entry.photoPath)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="${esc(entry.caption||'Fotografie družstva')}">`;return `<div class="${cls} photo-missing">📷</div>`}
+function photos(){
+ const entries=teamPhotoEntries();
+ const teamPhoto=entries.find(x=>x.kind==='team');
+ const moments=entries.filter(x=>x.kind==='moment').slice().sort((a,b)=>String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')));
+ const teamOptions=db.teams.map(t=>`<option value="${esc(t.id)}" ${t.id===db.selectedTeam?'selected':''}>${esc(t.name)} · ${esc(t.category)}</option>`).join('');
+ return pageHead('Fotografie','Foto mužstva a momentky vybraného družstva')+`
+ <section class="panel"><div class="section-head"><h3>Družstvo</h3></div>
+ <div class="field" style="max-width:420px"><label for="photoTeam">Vybrané družstvo</label><select id="photoTeam" onchange="db.selectedTeam=this.value;render()">${teamOptions}</select></div>
+ <p class="subtle" style="margin:12px 0 0">Fotografie se ukládají do soukromého úložiště klubu v Supabase, takže je uvidí jen trenéři tohoto družstva. Před nahráním se zmenší na max. 1600 px.</p></section>
+ <section class="panel" style="margin-top:16px"><div class="section-head"><h3>Foto mužstva</h3><div class="quick">
+ <label class="btn" for="teamPhotoFile" style="display:inline-block;cursor:pointer">${teamPhoto?'Vyměnit foto mužstva':'Nahrát foto mužstva'}</label>
+ ${teamPhoto?btn('Smazat','deletePhoto(\''+ja(teamPhoto.id)+'\')','danger'):''}</div></div>
+ <input type="file" id="teamPhotoFile" accept="image/*" class="hidden" onchange="uploadTeamPhoto(this)">
+ ${teamPhoto?`<button type="button" class="photo-open" onclick="openPhoto('${ja(teamPhoto.id)}')" aria-label="Otevřít foto mužstva na celou obrazovku">${photoImg(teamPhoto,'team-photo')}</button>${teamPhoto.caption||teamPhoto.date?`<p class="subtle" style="margin:10px 0 0">${esc(teamPhoto.caption||'')}${teamPhoto.caption&&teamPhoto.date?' · ':''}${teamPhoto.date?esc(fmtDate(teamPhoto.date)):''}</p>`:''}`:empty('Zatím tu není foto mužstva. Nahraj společnou fotku družstva.')}
+ </section>
+ <section class="panel" style="margin-top:16px"><div class="section-head"><h3>Momentky</h3>
+ <label class="btn" for="momentFiles" style="display:inline-block;cursor:pointer">+ Přidat momentky</label></div>
+ <div class="form-grid" style="margin-bottom:12px">
+ <div class="field"><label for="momentCaption">Popisek (nepovinný, pro všechny vybrané fotky)</label><input id="momentCaption" type="text" placeholder="např. Výhra v derby"></div>
+ <div class="field"><label for="momentDate">Datum (nepovinné)</label><input id="momentDate" type="date"></div></div>
+ <input type="file" id="momentFiles" accept="image/*" multiple class="hidden" onchange="uploadMomentPhotos(this)">
+ <p class="subtle" id="photoUploadStatus" role="status"></p>
+ ${moments.length?`<div class="photo-grid">${moments.map(x=>`<figure class="photo-card">
+   <button type="button" class="photo-open" onclick="openPhoto('${ja(x.id)}')" aria-label="Otevřít fotografii na celou obrazovku">${photoImg(x,'photo-thumb')}</button>
+   <figcaption>${esc(x.caption||'')}${x.caption&&x.date?' · ':''}${x.date?esc(fmtDate(x.date)):''}</figcaption>
+   <button type="button" class="danger photo-delete" onclick="deletePhoto('${ja(x.id)}')">Smazat</button>
+ </figure>`).join('')}</div>`:empty('Zatím tu nejsou žádné momentky. Přidej fotky ze zápasů a tréninků.')}
+ </section>`;
+}
+function resizePhotoFile(file,max=1600){
+ return new Promise((resolve,reject)=>{
+  if(!file||!String(file.type||'').startsWith('image/')){reject(new Error('Vyber prosím obrazový soubor.'));return}
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error('Fotografii se nepodařilo přečíst.'));
+  reader.onload=()=>{const img=new Image();
+   img.onerror=()=>reject(new Error('Fotografii se nepodařilo načíst.'));
+   img.onload=()=>{try{const scale=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    resolve(c.toDataURL('image/jpeg',.82));}catch(e){reject(e)}};
+   img.src=reader.result;};
+  reader.readAsDataURL(file);
+ });
+}
+async function storePhotoEntry(entry,dataUrl,filePrefix){
+ // V cloudu jde soubor do Storage a v datech zůstane jen odkaz. Když nahrání
+ // selže (offline), fotka zůstane v datech jako záloha a nic se tiše neztratí.
+ if(window.cloudActive&&window.TrainingCloud?.uploadPhoto){
+  entry.photoPath=await window.TrainingCloud.uploadPhoto(entry.teamId+'/'+filePrefix+'-'+entry.id+'.jpg',dataUrl);
+  entry.photo='';
+ }else{
+  entry.photo=dataUrl;
+ }
+ return entry;
+}
+async function uploadTeamPhoto(input){
+ const file=input.files?.[0];input.value='';if(!file)return;
+ if(!db.selectedTeam){alert('Nejdřív vyber družstvo.');return}
+ try{
+  const dataUrl=await resizePhotoFile(file);
+  const entry={id:id(),teamId:db.selectedTeam,kind:'team',caption:'',date:'',createdAt:new Date().toISOString(),photo:'',photoPath:''};
+  let uploadFailed=false;
+  try{await storePhotoEntry(entry,dataUrl,'muzstvo')}catch(e){uploadFailed=true;entry.photo=dataUrl;entry.photoPath=''}
+  const old=(db.photos||[]).find(x=>x.teamId===db.selectedTeam&&x.kind==='team');
+  db.photos=(db.photos||[]).filter(x=>x!==old);db.photos.push(entry);
+  await save();render();
+  if(old?.photoPath&&window.cloudActive&&window.TrainingCloud?.removePhoto){try{await window.TrainingCloud.removePhoto(old.photoPath)}catch(e){/* starý soubor v úložišti nevadí */}}
+  if(uploadFailed)alert('Foto mužstva se nepodařilo nahrát do úložiště (možná chybí připojení). Je zatím uložené v datech družstva, takže se neztratilo; po obnovení připojení ho nahraj prosím znovu, ať je v úložišti.');
+ }catch(e){alert(e.message||'Foto mužstva se nepodařilo nahrát.')}
+}
+async function uploadMomentPhotos(input){
+ const files=[...(input.files||[])];input.value='';if(!files.length)return;
+ if(!db.selectedTeam){alert('Nejdřív vyber družstvo.');return}
+ const caption=(document.getElementById('momentCaption')?.value||'').trim();
+ const date=document.getElementById('momentDate')?.value||'';
+ const status=document.getElementById('photoUploadStatus');
+ let done=0,failed=0,fallback=0;
+ for(const file of files){
+  if(status)status.textContent='Nahrávám momentky… '+(done+failed+1)+' z '+files.length;
+  try{
+   const dataUrl=await resizePhotoFile(file);
+   const entry={id:id(),teamId:db.selectedTeam,kind:'moment',caption,date,createdAt:new Date().toISOString(),photo:'',photoPath:''};
+   try{await storePhotoEntry(entry,dataUrl,'momentka')}catch(e){fallback++;entry.photo=dataUrl;entry.photoPath=''}
+   if(!Array.isArray(db.photos))db.photos=[];
+   db.photos.push(entry);done++;
+  }catch(e){failed++}
+ }
+ await save();render();
+ if(failed||fallback)alert('Momentky: nahráno '+done+' z '+files.length+'.'+(fallback?' U '+fallback+' se nepodařilo nahrát soubor do úložiště (možná chybí připojení) – fotky jsou zatím uložené v datech družstva, takže se neztratily; po obnovení připojení je nahraj prosím znovu.':'')+(failed?' '+failed+' souborů se nepodařilo přečíst (zkontroluj, že jde o obrázky).':''));
+}
+async function deletePhoto(photoId){
+ const entry=(db.photos||[]).find(x=>x.id===photoId);if(!entry)return;
+ const label=entry.kind==='team'?'foto mužstva':'tuto momentku';
+ if(!confirm('Opravdu smazat '+label+'? Fotografie zmizí z galerie'+(entry.photoPath?' i z úložiště':'')+'.'))return;
+ db.photos=(db.photos||[]).filter(x=>x.id!==photoId);
+ await save();render();
+ if(entry.photoPath&&window.cloudActive&&window.TrainingCloud?.removePhoto){
+  try{await window.TrainingCloud.removePhoto(entry.photoPath)}
+  catch(e){alert('Fotografie je smazaná z galerie, ale soubor se nepodařilo odstranit z úložiště (možná chybí připojení). V aplikaci už se nezobrazí.')}
+ }
+}
+function openPhoto(photoId){
+ const entry=(db.photos||[]).find(x=>x.id===photoId);if(!entry)return;
+ const title=entry.kind==='team'?'Foto mužstva':(entry.caption||'Momentka');
+ showModal(title,`${photoImg(entry,'photo-full')}${entry.caption||entry.date?`<p class="subtle" style="margin:12px 0 0">${esc(entry.caption||'')}${entry.caption&&entry.date?' · ':''}${entry.date?esc(fmtDate(entry.date)):''}</p>`:''}`);
+}
 function dashboard(){
  const now=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10), future=[...db.matches,...db.trainings].filter(x=>x.date>=now).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
  const completed=db.matches.filter(m=>m.status==='Odehráno');
@@ -434,10 +560,10 @@ function mergeJSON(file){
    if(!d || typeof d!=='object' || !Array.isArray(d.teams) || !Array.isArray(d.matches)){
     throw new Error('JSON musí obsahovat pole „teams“ a „matches“.');
    }
-   const keys=['teams','players','matches','trainings','standings','attendance','ratings'];
+   const keys=['teams','players','matches','trainings','standings','attendance','ratings','photos'];
    const next=JSON.parse(JSON.stringify(db));
    for(const k of keys) if(!Array.isArray(next[k])) next[k]=[];
-   const added={teams:0,players:0,matches:0,trainings:0,standings:0,attendance:0,ratings:0};
+   const added={teams:0,players:0,matches:0,trainings:0,standings:0,attendance:0,ratings:0,photos:0};
    const identity=(x)=>String(x.id||[x.teamId||'',x.date||'',x.opponent||x.name||x.title||'',x.time||''].join('|'));
    for(const k of keys){
     const incoming=Array.isArray(d[k])?d[k]:[];
@@ -565,7 +691,7 @@ async function bootCloud(){
 async function logoutCloud(){const {error}=await window.TrainingCloud.client.auth.signOut();if(error){alert('Odhlášení se nepodařilo: '+error.message);return}try{localStorage.removeItem(KEY)}catch(_){}db=JSON.parse(JSON.stringify(seed));window.cloudActive=false;cloudActive=false}
 function downloadPreCloudBackup(){try{const raw=localStorage.getItem(KEY+'_beforeSupabase');if(!raw){alert('Místní záloha nebyla nalezena.');return}const blob=new Blob([JSON.stringify(JSON.parse(raw),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treninkovy_proces_mistni_zaloha.json';a.click();URL.revokeObjectURL(a.href)}catch(e){alert('Místní zálohu se nepodařilo přečíst.')}}
 function mergeLocalData(){try{const raw=localStorage.getItem(KEY+'_beforeSupabase');if(!raw){alert('Místní záloha nebyla nalezena.');return}
- const local=JSON.parse(raw),next=JSON.parse(JSON.stringify(db)),keys=['teams','players','matches','trainings','standings','attendance','ratings'],added={};
+ const local=JSON.parse(raw),next=JSON.parse(JSON.stringify(db)),keys=['teams','players','matches','trainings','standings','attendance','ratings','photos'],added={};
  const identity=(x,k)=>String(x.id||(k==='attendance'?x.trainingId:[x.teamId||'',x.name||x.title||'',x.date||'',x.time||''].join('|')));
  for(const key of keys){if(!Array.isArray(next[key]))next[key]=[];added[key]=0;for(const item of Array.isArray(local[key])?local[key]:[]){if(!item||typeof item!=='object')continue;if(!next[key].some(x=>identity(x,key)===identity(item,key))){next[key].push(item);added[key]++}}}
  if(local.selectedTeam&&next.teams.some(t=>t.id===local.selectedTeam))next.selectedTeam=local.selectedTeam;db=next;save();
