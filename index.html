@@ -170,6 +170,10 @@ html[data-theme="dark"] .cloud-user{color:var(--muted)}
 .photo-card figcaption{font-size:12px;color:var(--muted);min-height:15px}
 .photo-open{padding:0;background:none;border:0;min-height:0;width:100%;cursor:zoom-in}
 .photo-delete{align-self:flex-start;min-height:36px;padding:7px 12px;font-size:12px}
+.photo-actions{display:flex;gap:6px;flex-wrap:wrap}
+.photo-actions button{min-height:36px;padding:7px 12px;font-size:12px}
+.photo-main-badge{display:inline-block;background:#b8860b;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.photo-card.is-main .photo-thumb{outline:3px solid #d4a017;outline-offset:2px}
 .photo-full{width:100%;max-height:75vh;object-fit:contain;border-radius:10px;display:block;background:#0a0d0b}
 .photo-missing{display:grid;place-items:center;font-size:34px;min-height:160px;color:var(--muted)}
 html[data-theme="dark"] .team-photo,html[data-theme="dark"] .photo-thumb{background:#101a13}
@@ -299,24 +303,54 @@ document.getElementById('nav').addEventListener('click',e=>{const b=e.target.clo
    Soubory jsou v soukromém Supabase Storage (stejný bucket jako fotky hráčů,
    přístup podle družstva), v datech družstva zůstávají jen odkazy a popisky. */
 function teamPhotoEntries(){return (db.photos||[]).filter(x=>x.teamId===db.selectedTeam)}
+/* Galerie fota mužstva: více fotek kind:'team', právě jedna má main:true
+   (hlavní/aktuální týmová fotka, označená hvězdičkou). Stará data s jednou
+   fotkou mužstva bez příznaku main se při prvním zobrazení samy označí jako
+   hlavní, takže se žádná fotka neztratí. */
+function normalizeTeamPhotos(list){
+ if(!Array.isArray(list))return list;
+ const byTeam={};
+ for(const x of list){if(x&&x.kind==='team'&&x.teamId){(byTeam[x.teamId]=byTeam[x.teamId]||[]).push(x)}}
+ for(const teamId of Object.keys(byTeam)){
+  const group=byTeam[teamId];
+  let main=group.find(x=>x.main===true);
+  if(!main){main=group.slice().sort((a,b)=>String(a.createdAt||a.date||'').localeCompare(String(b.createdAt||b.date||'')))[0];if(main)main.main=true}
+  for(const x of group)if(x!==main&&x.main)x.main=false;
+ }
+ return list;
+}
+function photoCaption(x){return `${esc(x.caption||'')}${x.caption&&x.date?' · ':''}${x.date?esc(fmtDate(x.date)):''}`}
 function photoImg(entry,cls){if(safePhoto(entry?.photo))return `<img class="${cls}" src="${esc(safePhoto(entry.photo))}" alt="${esc(entry.caption||'Fotografie družstva')}">`;if(safePhotoPath(entry?.photoPath))return `<img class="${cls}" data-photo-path="${esc(entry.photoPath)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="${esc(entry.caption||'Fotografie družstva')}">`;return `<div class="${cls} photo-missing">📷</div>`}
 function photos(){
+ normalizeTeamPhotos(db.photos);
  const entries=teamPhotoEntries();
- const teamPhoto=entries.find(x=>x.kind==='team');
+ const teamPhotos=entries.filter(x=>x.kind==='team').slice().sort((a,b)=>(b.main?1:0)-(a.main?1:0)||String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')));
+ const mainPhoto=teamPhotos.find(x=>x.main)||teamPhotos[0];
  const moments=entries.filter(x=>x.kind==='moment').slice().sort((a,b)=>String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')));
  const teamOptions=db.teams.map(t=>`<option value="${esc(t.id)}" ${t.id===db.selectedTeam?'selected':''}>${esc(t.name)} · ${esc(t.category)}</option>`).join('');
  return pageHead('Fotografie','Foto mužstva a momentky vybraného družstva')+`
  <section class="panel"><div class="section-head"><h3>Družstvo</h3></div>
  <div class="field" style="max-width:420px"><label for="photoTeam">Vybrané družstvo</label><select id="photoTeam" onchange="db.selectedTeam=this.value;render()">${teamOptions}</select></div>
  <p class="subtle" style="margin:12px 0 0">Fotografie se ukládají do soukromého úložiště klubu v Supabase, takže je uvidí jen trenéři tohoto družstva. Před nahráním se zmenší na max. 1600 px.</p></section>
- <section class="panel" style="margin-top:16px"><div class="section-head"><h3>Foto mužstva</h3><div class="quick">
- <label class="btn" for="teamPhotoFile" style="display:inline-block;cursor:pointer">${teamPhoto?'Vyměnit foto mužstva':'Nahrát foto mužstva'}</label>
- ${teamPhoto?btn('Smazat','deletePhoto(\''+ja(teamPhoto.id)+'\')','danger'):''}</div></div>
- <input type="file" id="teamPhotoFile" accept="image/*" class="hidden" onchange="uploadTeamPhoto(this)">
- ${teamPhoto?`<button type="button" class="photo-open" onclick="openPhoto('${ja(teamPhoto.id)}')" aria-label="Otevřít foto mužstva na celou obrazovku">${photoImg(teamPhoto,'team-photo')}</button>${teamPhoto.caption||teamPhoto.date?`<p class="subtle" style="margin:10px 0 0">${esc(teamPhoto.caption||'')}${teamPhoto.caption&&teamPhoto.date?' · ':''}${teamPhoto.date?esc(fmtDate(teamPhoto.date)):''}</p>`:''}`:empty('Zatím tu není foto mužstva. Nahraj společnou fotku družstva.')}
+ <section class="panel" style="margin-top:16px"><div class="section-head"><h3>Foto mužstva</h3>
+ <label class="btn" for="teamPhotoFiles" style="display:inline-block;cursor:pointer">+ Přidat foto mužstva</label></div>
+ <p class="subtle" style="margin:0 0 12px">Společné fotky celého družstva. Můžeš jich nahrát víc najednou; hlavní (aktuální) týmová fotka je označená hvězdičkou ★ a zobrazuje se velká nahoře.</p>
+ <div class="form-grid" style="margin-bottom:12px">
+ <div class="field"><label for="teamPhotoCaption">Popisek (nepovinný, pro všechny vybrané fotky)</label><input id="teamPhotoCaption" type="text" placeholder="např. Mužstvo po výhře v derby"></div>
+ <div class="field"><label for="teamPhotoDate">Datum (nepovinné)</label><input id="teamPhotoDate" type="date"></div></div>
+ <input type="file" id="teamPhotoFiles" accept="image/*" multiple class="hidden" onchange="uploadTeamPhotos(this)">
+ <p class="subtle" id="teamPhotoUploadStatus" role="status"></p>
+ ${mainPhoto?`<button type="button" class="photo-open" onclick="openPhoto('${ja(mainPhoto.id)}')" aria-label="Otevřít hlavní foto mužstva na celou obrazovku">${photoImg(mainPhoto,'team-photo')}</button>
+ <p style="margin:10px 0 0"><span class="photo-main-badge">★ Hlavní foto mužstva</span>${mainPhoto.caption||mainPhoto.date?` <span class="subtle">${photoCaption(mainPhoto)}</span>`:''}</p>`:empty('Zatím tu není foto mužstva. Nahraj společné fotky družstva.')}
+ ${teamPhotos.length?`<div class="photo-grid" style="margin-top:16px">${teamPhotos.map(x=>`<figure class="photo-card${x.main?' is-main':''}">
+   <button type="button" class="photo-open" onclick="openPhoto('${ja(x.id)}')" aria-label="Otevřít foto mužstva na celou obrazovku">${photoImg(x,'photo-thumb')}</button>
+   <figcaption>${x.main?'<span class="photo-main-badge">★ Hlavní</span> ':''}${photoCaption(x)}</figcaption>
+   <div class="photo-actions">${x.main?'':`<button type="button" class="secondary" onclick="setMainTeamPhoto('${ja(x.id)}')">★ Nastavit jako hlavní</button>`}<button type="button" class="danger" onclick="deletePhoto('${ja(x.id)}')">Smazat</button></div>
+ </figure>`).join('')}</div>`:''}
  </section>
  <section class="panel" style="margin-top:16px"><div class="section-head"><h3>Momentky</h3>
  <label class="btn" for="momentFiles" style="display:inline-block;cursor:pointer">+ Přidat momentky</label></div>
+ <p class="subtle" style="margin:0 0 12px">Momentky ze zápasů a tréninků – na rozdíl od fota mužstva tu nejsou společné fotky celého družstva, ale jednotlivé okamžiky.</p>
  <div class="form-grid" style="margin-bottom:12px">
  <div class="field"><label for="momentCaption">Popisek (nepovinný, pro všechny vybrané fotky)</label><input id="momentCaption" type="text" placeholder="např. Výhra v derby"></div>
  <div class="field"><label for="momentDate">Datum (nepovinné)</label><input id="momentDate" type="date"></div></div>
@@ -324,7 +358,7 @@ function photos(){
  <p class="subtle" id="photoUploadStatus" role="status"></p>
  ${moments.length?`<div class="photo-grid">${moments.map(x=>`<figure class="photo-card">
    <button type="button" class="photo-open" onclick="openPhoto('${ja(x.id)}')" aria-label="Otevřít fotografii na celou obrazovku">${photoImg(x,'photo-thumb')}</button>
-   <figcaption>${esc(x.caption||'')}${x.caption&&x.date?' · ':''}${x.date?esc(fmtDate(x.date)):''}</figcaption>
+   <figcaption>${photoCaption(x)}</figcaption>
    <button type="button" class="danger photo-delete" onclick="deletePhoto('${ja(x.id)}')">Smazat</button>
  </figure>`).join('')}</div>`:empty('Zatím tu nejsou žádné momentky. Přidej fotky ze zápasů a tréninků.')}
  </section>`;
@@ -355,46 +389,44 @@ async function storePhotoEntry(entry,dataUrl,filePrefix){
  }
  return entry;
 }
-async function uploadTeamPhoto(input){
- const file=input.files?.[0];input.value='';if(!file)return;
- if(!db.selectedTeam){alert('Nejdřív vyber družstvo.');return}
- try{
-  const dataUrl=await resizePhotoFile(file);
-  const entry={id:id(),teamId:db.selectedTeam,kind:'team',caption:'',date:'',createdAt:new Date().toISOString(),photo:'',photoPath:''};
-  let uploadFailed=false;
-  try{await storePhotoEntry(entry,dataUrl,'muzstvo')}catch(e){uploadFailed=true;entry.photo=dataUrl;entry.photoPath=''}
-  const old=(db.photos||[]).find(x=>x.teamId===db.selectedTeam&&x.kind==='team');
-  db.photos=(db.photos||[]).filter(x=>x!==old);db.photos.push(entry);
-  await save();render();
-  if(old?.photoPath&&window.cloudActive&&window.TrainingCloud?.removePhoto){try{await window.TrainingCloud.removePhoto(old.photoPath)}catch(e){/* starý soubor v úložišti nevadí */}}
-  if(uploadFailed)alert('Foto mužstva se nepodařilo nahrát do úložiště (možná chybí připojení). Je zatím uložené v datech družstva, takže se neztratilo; po obnovení připojení ho nahraj prosím znovu, ať je v úložišti.');
- }catch(e){alert(e.message||'Foto mužstva se nepodařilo nahrát.')}
-}
-async function uploadMomentPhotos(input){
+async function uploadGalleryPhotos(input,kind){
  const files=[...(input.files||[])];input.value='';if(!files.length)return;
  if(!db.selectedTeam){alert('Nejdřív vyber družstvo.');return}
- const caption=(document.getElementById('momentCaption')?.value||'').trim();
- const date=document.getElementById('momentDate')?.value||'';
- const status=document.getElementById('photoUploadStatus');
+ const isTeam=kind==='team';
+ const caption=(document.getElementById(isTeam?'teamPhotoCaption':'momentCaption')?.value||'').trim();
+ const date=document.getElementById(isTeam?'teamPhotoDate':'momentDate')?.value||'';
+ const status=document.getElementById(isTeam?'teamPhotoUploadStatus':'photoUploadStatus');
+ const label=isTeam?'foto mužstva':'momentky';
  let done=0,failed=0,fallback=0;
+ if(!Array.isArray(db.photos))db.photos=[];
+ const hadTeamPhoto=db.photos.some(x=>x.teamId===db.selectedTeam&&x.kind==='team');
  for(const file of files){
-  if(status)status.textContent='Nahrávám momentky… '+(done+failed+1)+' z '+files.length;
+  if(status)status.textContent='Nahrávám '+label+'… '+(done+failed+1)+' z '+files.length;
   try{
    const dataUrl=await resizePhotoFile(file);
-   const entry={id:id(),teamId:db.selectedTeam,kind:'moment',caption,date,createdAt:new Date().toISOString(),photo:'',photoPath:''};
-   try{await storePhotoEntry(entry,dataUrl,'momentka')}catch(e){fallback++;entry.photo=dataUrl;entry.photoPath=''}
-   if(!Array.isArray(db.photos))db.photos=[];
+   const entry={id:id(),teamId:db.selectedTeam,kind,caption,date,createdAt:new Date().toISOString(),photo:'',photoPath:''};
+   if(isTeam&&!hadTeamPhoto&&done===0)entry.main=true;
+   try{await storePhotoEntry(entry,dataUrl,isTeam?'muzstvo':'momentka')}catch(e){fallback++;entry.photo=dataUrl;entry.photoPath=''}
    db.photos.push(entry);done++;
   }catch(e){failed++}
  }
+ normalizeTeamPhotos(db.photos);
  await save();render();
- if(failed||fallback)alert('Momentky: nahráno '+done+' z '+files.length+'.'+(fallback?' U '+fallback+' se nepodařilo nahrát soubor do úložiště (možná chybí připojení) – fotky jsou zatím uložené v datech družstva, takže se neztratily; po obnovení připojení je nahraj prosím znovu.':'')+(failed?' '+failed+' souborů se nepodařilo přečíst (zkontroluj, že jde o obrázky).':''));
+ if(failed||fallback)alert((isTeam?'Foto mužstva':'Momentky')+': nahráno '+done+' z '+files.length+'.'+(fallback?' U '+fallback+' se nepodařilo nahrát soubor do úložiště (možná chybí připojení) – fotky jsou zatím uložené v datech družstva, takže se neztratily; po obnovení připojení je nahraj prosím znovu.':'')+(failed?' '+failed+' souborů se nepodařilo přečíst (zkontroluj, že jde o obrázky).':''));
+}
+function uploadTeamPhotos(input){return uploadGalleryPhotos(input,'team')}
+function uploadMomentPhotos(input){return uploadGalleryPhotos(input,'moment')}
+async function setMainTeamPhoto(photoId){
+ const entry=(db.photos||[]).find(x=>x.id===photoId&&x.kind==='team');if(!entry)return;
+ for(const x of db.photos||[])if(x.kind==='team'&&x.teamId===entry.teamId)x.main=x===entry;
+ await save();render();
 }
 async function deletePhoto(photoId){
  const entry=(db.photos||[]).find(x=>x.id===photoId);if(!entry)return;
- const label=entry.kind==='team'?'foto mužstva':'tuto momentku';
+ const label=entry.kind==='team'?(entry.main?'hlavní foto mužstva':'toto foto mužstva'):'tuto momentku';
  if(!confirm('Opravdu smazat '+label+'? Fotografie zmizí z galerie'+(entry.photoPath?' i z úložiště':'')+'.'))return;
  db.photos=(db.photos||[]).filter(x=>x.id!==photoId);
+ normalizeTeamPhotos(db.photos);
  await save();render();
  if(entry.photoPath&&window.cloudActive&&window.TrainingCloud?.removePhoto){
   try{await window.TrainingCloud.removePhoto(entry.photoPath)}
@@ -403,7 +435,7 @@ async function deletePhoto(photoId){
 }
 function openPhoto(photoId){
  const entry=(db.photos||[]).find(x=>x.id===photoId);if(!entry)return;
- const title=entry.kind==='team'?'Foto mužstva':(entry.caption||'Momentka');
+ const title=entry.kind==='team'?(entry.main?'★ Hlavní foto mužstva':'Foto mužstva'):(entry.caption||'Momentka');
  showModal(title,`${photoImg(entry,'photo-full')}${entry.caption||entry.date?`<p class="subtle" style="margin:12px 0 0">${esc(entry.caption||'')}${entry.caption&&entry.date?' · ':''}${entry.date?esc(fmtDate(entry.date)):''}</p>`:''}`);
 }
 function dashboard(){
@@ -577,6 +609,7 @@ function mergeJSON(file){
      }
     }
    }
+   normalizeTeamPhotos(next.photos);
    if(d.selectedTeam && next.teams.some(t=>t.id===d.selectedTeam)){
     // Select the imported club so its schedule is immediately visible.
     next.selectedTeam=d.selectedTeam;
@@ -694,7 +727,7 @@ function mergeLocalData(){try{const raw=localStorage.getItem(KEY+'_beforeSupabas
  const local=JSON.parse(raw),next=JSON.parse(JSON.stringify(db)),keys=['teams','players','matches','trainings','standings','attendance','ratings','photos'],added={};
  const identity=(x,k)=>String(x.id||(k==='attendance'?x.trainingId:[x.teamId||'',x.name||x.title||'',x.date||'',x.time||''].join('|')));
  for(const key of keys){if(!Array.isArray(next[key]))next[key]=[];added[key]=0;for(const item of Array.isArray(local[key])?local[key]:[]){if(!item||typeof item!=='object')continue;if(!next[key].some(x=>identity(x,key)===identity(item,key))){next[key].push(item);added[key]++}}}
- if(local.selectedTeam&&next.teams.some(t=>t.id===local.selectedTeam))next.selectedTeam=local.selectedTeam;db=next;save();
+ normalizeTeamPhotos(next.photos);if(local.selectedTeam&&next.teams.some(t=>t.id===local.selectedTeam))next.selectedTeam=local.selectedTeam;db=next;save();
  alert('Sloučení bylo zařazeno do synchronizace. Přidáno: družstva '+added.teams+', hráči '+added.players+', zápasy '+added.matches+', tréninky '+added.trainings+', řádky tabulky '+added.standings+'. Při stejném ID zůstala zachována cloudová verze.');
  }catch(e){alert('Místní data se nepodařilo sloučit: '+(e.message||'neznámá chyba'))}}
 
