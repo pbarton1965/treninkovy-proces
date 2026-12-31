@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10251d">
+<script>
+/* Tmavý režim: uložená volba, jinak nastavení systému. Běží před vykreslením, aby světlý režim neproblikával. */
+(function(){var t=null;try{t=localStorage.getItem('treninkovy-proces-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#0a0d0b':'#10251d'})();
+</script>
 <meta name="description" content="Správa fotbalového týmu, hráčů, zápasů, sestav a tréninků."><title>Tréninkový proces | Správa klubu</title><link rel="icon" type="image/jpeg" href="data:image/jpeg;base64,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">
 <style>
 :root{--bg:#f3f6f4;--panel:#fff;--ink:#17231d;--muted:#65746b;--green:#176b45;--green2:#dff3e7;--line:#e1e8e3;--red:#b42318;--amber:#9a6700}
@@ -61,12 +65,75 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 }
 @media(max-width:520px){.top-actions button,.top-actions .btn{padding:10px 12px;min-height:44px}header{padding:12px 14px}}
 @media print{body{padding-bottom:0}}
+
+/* Přepínač světlého / tmavého režimu v hlavičce */
+:root{color-scheme:light}
+.theme-toggle{background:var(--black);border:1px solid var(--gold);color:#fff;display:inline-flex;align-items:center;gap:7px}
+@media(max-width:520px){.theme-toggle{padding:10px 12px}}
+/* Tmavý režim: klubová zelená + černá, zlatý akcent */
+html[data-theme="dark"]{color-scheme:dark;--bg:#0c120e;--panel:#151f19;--ink:#edf4ee;--muted:#a9bcb0;--green2:#1d3a28;--line:#2c3d32;--red:#ff9d94}
+html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] ::selection{background:var(--gold);color:#0a0d0b}
+html[data-theme="dark"] a{color:#8fe3ae}
+html[data-theme="dark"] .card,html[data-theme="dark"] .panel{background:var(--panel);border-color:var(--line);box-shadow:0 2px 7px #0006}
+html[data-theme="dark"] .metric{color:#8fe3ae}
+html[data-theme="dark"] nav{background:#101a13;border-color:var(--line)}
+html[data-theme="dark"] nav button,html[data-theme="dark"] nav .nav-link{color:#c6d8ca}
+html[data-theme="dark"] nav button:hover,html[data-theme="dark"] nav .nav-link:hover{background:var(--green2);color:#fff}
+html[data-theme="dark"] nav button.active{background:var(--green);color:#fff}
+html[data-theme="dark"] th{background:#101a13;color:var(--muted)}
+html[data-theme="dark"] td,html[data-theme="dark"] th{border-bottom-color:var(--line)}
+html[data-theme="dark"] tbody tr:hover{background:#1a2820}
+html[data-theme="dark"] .field label{color:#b9cabe}
+html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]),html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#101a13;color:var(--ink);border-color:#3a4f40}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#7e9384}
+html[data-theme="dark"] .modal-backdrop{background:#000000b8}
+html[data-theme="dark"] .modal{background:var(--panel);color:var(--ink)}
+html[data-theme="dark"] button.secondary{background:#24382c;color:#e6f2e9}
+html[data-theme="dark"] button.danger{background:#45211e;color:#ffb4ab}
+html[data-theme="dark"] button:hover{filter:brightness(1.12)}
+html[data-theme="dark"] .top-actions .btn{color:#fff}
+html[data-theme="dark"] .pill{background:var(--green2);color:#a7e8bc}
+html[data-theme="dark"] .pill.red{background:#4a2320;color:#ffb4ab}
+html[data-theme="dark"] .pill.gray{background:#2a352e;color:#c6d8ca}
+html[data-theme="dark"] .quick button{background:#1d3a28;color:#a7e8bc}
+html[data-theme="dark"] .player-avatar{background:#24382c;color:#8fe3ae;border-color:var(--line)}
+html[data-theme="dark"] .player-photo-preview{background:#101a13;border-color:var(--line)}
+html[data-theme="dark"] .substitution-row,html[data-theme="dark"] .match-event{background:#1c2a21}
+html[data-theme="dark"] .statbar{background:#2a3d31}
+html[data-theme="dark"] .statbar span{background:#35b36b}
+html[data-theme="dark"] #cloudGate .gate-card{background:var(--panel);color:var(--ink)}
+html[data-theme="dark"] .gate-card p{color:var(--muted)}
+html[data-theme="dark"] #cloudGate .gate-link{color:#8fe3ae}
+html[data-theme="dark"] #cloudMessage{color:#ffb59d}
+html[data-theme="dark"] .cloud-user{color:var(--muted)}
+@media(max-width:900px){
+ html[data-theme="dark"] nav{background:#0a0d0bf5}
+}
+/* Tisk zůstává vždy světlý */
+@media print{
+ html[data-theme="dark"]{color-scheme:light;--bg:#fff;--panel:#fff;--ink:#101613;--muted:#5b6b60;--green2:#dff2e3;--line:#d9e4db;--red:#b42318}
+ html[data-theme="dark"] body{background:#fff;color:#101613}
+ html[data-theme="dark"] .card,html[data-theme="dark"] .panel{background:#fff;color:#101613;border-color:#d9e4db;box-shadow:none}
+ html[data-theme="dark"] .metric{color:var(--green-dark)}
+ html[data-theme="dark"] th{background:#f8faf8;color:#5b6b60}
+ html[data-theme="dark"] td,html[data-theme="dark"] th{border-bottom-color:#d9e4db}
+ html[data-theme="dark"] tbody tr:hover{background:transparent}
+ html[data-theme="dark"] a{color:#101613}
+ html[data-theme="dark"] .pill{background:#dff2e3;color:var(--green-dark)}
+ html[data-theme="dark"] .pill.red{background:#ffedeb;color:#a6261c}
+ html[data-theme="dark"] .pill.gray{background:#edf1ee;color:#56645b}
+ html[data-theme="dark"] .substitution-row,html[data-theme="dark"] .match-event{background:#f4f8f5}
+ html[data-theme="dark"] .statbar{background:#e8efea}
+ html[data-theme="dark"] .statbar span{background:#27915c}
+ html[data-theme="dark"] .player-avatar{background:#e7efe9;color:#176b45}
+}
 </style>
 </head>
 <body class="cloud-locked">
 <header>
  <div class="brand"><div class="logo" role="img" aria-label="Logo TJ Sokol Mladá Vožice"></div><div><h1>Tréninkový proces</h1></div></div>
- <div id="cloudStatus" role="status">Připojuji Supabase…</div><div class="top-actions"><a class="btn" href="https://tjsokolmladavozice.cz/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Web Sokola</a><button class="secondary" onclick="exportAll()">Export dat CSV</button><button onclick="window.print()">Tisk / PDF</button></div>
+ <div id="cloudStatus" role="status">Připojuji Supabase…</div><button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Přepnout na tmavý režim" title="Přepnout na tmavý režim"><span id="themeToggleIcon" aria-hidden="true">🌙</span><span id="themeToggleLabel">Tmavý režim</span></button><div class="top-actions"><a class="btn" href="https://tjsokolmladavozice.cz/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Web Sokola</a><button class="secondary" onclick="exportAll()">Export dat CSV</button><button onclick="window.print()">Tisk / PDF</button></div>
 </header>
 <div id="unsyncedBanner" hidden style="display:none;background:#7f1d1d;color:#fff;padding:10px 16px;font-weight:600;gap:12px;align-items:center;flex-wrap:wrap"><span>⚠ Změny nejsou uložené v cloudu. Jsou zálohované v tomto zařízení – nezavírej aplikaci, dokud se uložení nepodaří.</span><button type="button" class="secondary" onclick="retryCloudSave()">Zkusit uložit znovu</button></div>
 <div id="backupBanner" hidden style="display:none;background:#fef3c7;color:#713f12;padding:10px 16px;gap:12px;align-items:center;flex-wrap:wrap"><span id="backupBannerText"></span><button type="button" onclick="backupJSON()">Stáhnout zálohu</button><button type="button" class="secondary" onclick="snoozeBackupReminder()">Odložit o den</button></div>
@@ -441,5 +508,39 @@ function mergeLocalData(){try{const raw=localStorage.getItem(KEY+'_beforeSupabas
 
 render();
 bootCloud();
+</script>
+<script>
+/* Přepínač režimu: volba se pamatuje v localStorage, bez ní se sleduje nastavení systému. */
+(function(){
+ var KEY='treninkovy-proces-theme';
+ var btn=document.getElementById('themeToggle');
+ function stored(){try{var t=localStorage.getItem(KEY);return(t==='dark'||t==='light')?t:null}catch(e){return null}}
+ function apply(t){
+  document.documentElement.dataset.theme=t;
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.content=t==='dark'?'#0a0d0b':'#10251d';
+  if(btn){
+   var dark=t==='dark';
+   var label=dark?'Přepnout na světlý režim':'Přepnout na tmavý režim';
+   btn.setAttribute('aria-pressed',dark?'true':'false');
+   btn.setAttribute('aria-label',label);
+   btn.title=label;
+   document.getElementById('themeToggleIcon').textContent=dark?'☀️':'🌙';
+   document.getElementById('themeToggleLabel').textContent=dark?'Světlý režim':'Tmavý režim';
+  }
+ }
+ apply(document.documentElement.dataset.theme==='dark'?'dark':'light');
+ if(btn)btn.addEventListener('click',function(){
+  var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem(KEY,next)}catch(e){}
+  apply(next);
+ });
+ var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+ if(mq){
+  var onChange=function(e){if(!stored())apply(e.matches?'dark':'light')};
+  if(mq.addEventListener)mq.addEventListener('change',onChange);
+  else if(mq.addListener)mq.addListener(onChange);
+ }
+})();
 </script>
 </body></html>
