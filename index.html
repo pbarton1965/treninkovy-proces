@@ -30,7 +30,38 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;colo
 @media(max-width:900px){.layout{grid-template-columns:1fr}nav{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav .nav-label{display:none}nav button{white-space:nowrap;width:auto;flex:0 0 auto;padding:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}main{padding:17px}}
 @media(max-width:520px){header{padding:14px}.brand h1{font-size:16px}.top-actions button{padding:9px}.cards{gap:8px}.card{padding:13px}.metric{font-size:25px}main{padding:12px}.page-head h2{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}td,th{padding:9px 7px}}
 @media print{header,nav,.top-actions,.no-print,button{display:none!important}.layout{display:block}main{padding:0;max-width:none}.card,.panel{box-shadow:none;break-inside:avoid}body{background:white}}
-body.cloud-locked .layout,body.cloud-locked header .top-actions{visibility:hidden;pointer-events:none}#cloudStatus{font-size:12px;color:#c4d6cc}#cloudGate{position:fixed;inset:0;z-index:20;background:#10251df2;display:flex;align-items:center;justify-content:center;padding:18px}#cloudGate .gate-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:24px;box-shadow:0 20px 70px #0005}#cloudGate h2{margin:0 0 7px}.gate-card p{color:#65746b;margin:0 0 16px}#cloudGate form{display:grid;gap:12px}.gate-card input{font:inherit;padding:11px;border:1px solid #d6e0d9;border-radius:8px}#cloudMessage{min-height:20px;margin-top:12px!important;font-size:13px;color:#9a3412}#cloudGate .gate-link{background:none;color:#176b45;text-decoration:underline;padding:4px;justify-self:center}#cloudResetForm,#cloudNewPasswordForm{display:none}#cloudGate form[hidden]{display:none!important}body:not(.cloud-locked) #cloudGate{display:none}.cloud-user{font-size:13px;color:#65746b;margin:4px 0 12px}</style>
+body.cloud-locked .layout,body.cloud-locked header .top-actions{visibility:hidden;pointer-events:none}#cloudStatus{font-size:12px;color:#c4d6cc}#cloudGate{position:fixed;inset:0;z-index:20;background:#10251df2;display:flex;align-items:center;justify-content:center;padding:18px}#cloudGate .gate-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:24px;box-shadow:0 20px 70px #0005}#cloudGate h2{margin:0 0 7px}.gate-card p{color:#65746b;margin:0 0 16px}#cloudGate form{display:grid;gap:12px}.gate-card input{font:inherit;padding:11px;border:1px solid #d6e0d9;border-radius:8px}#cloudMessage{min-height:20px;margin-top:12px!important;font-size:13px;color:#9a3412}#cloudGate .gate-link{background:none;color:#176b45;text-decoration:underline;padding:4px;justify-self:center}#cloudResetForm,#cloudNewPasswordForm{display:none}#cloudGate form[hidden]{display:none!important}body:not(.cloud-locked) #cloudGate{display:none}.cloud-user{font-size:13px;color:#65746b;margin:4px 0 12px}
+/* Klubový styl TJ Sokol Mladá Vožice: zelená + černá, zlatý detail */
+:root{--bg:#eef3ef;--ink:#101613;--muted:#5b6b60;--green:#0b7a33;--green-dark:#063d1b;--black:#0a0d0b;--gold:#c9a227;--green2:#dff2e3;--line:#d9e4db}
+header{background:linear-gradient(100deg,var(--green-dark) 0%,#0a5c28 46%,var(--black) 54%,#141816 100%);border-bottom:3px solid var(--gold);padding:14px 22px}
+.brand h1{letter-spacing:.01em}.logo{border:2px solid var(--gold);background-color:#fff}
+button,.btn{min-height:44px;padding:11px 16px;border-radius:10px;background:var(--green);font-size:14px}
+button.secondary{background:#e7efe8;color:#173d26}button.danger{background:#fff0ef;color:var(--red)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top-actions .btn{background:var(--black);border:1px solid var(--gold);display:inline-flex;align-items:center}
+nav{background:#fbfdfb}
+nav button,nav .nav-link{min-height:48px;border-radius:10px;font-size:14px}
+nav button.active{background:var(--green);color:#fff;box-shadow:inset 4px 0 0 var(--gold)}
+nav .nav-link:hover{background:var(--green2);color:var(--green-dark)}
+.card,.panel{border-radius:16px;border-top:3px solid var(--green)}
+.metric{color:var(--green-dark)}
+.pill{background:var(--green2);color:var(--green-dark)}
+.field input,.field select,.field textarea,.search,#cloudGate input{min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+#cloudGate{background:linear-gradient(135deg,#063d1bf2 0%,#0a0d0bf5 100%)}
+#cloudGate .gate-card{border-top:4px solid var(--gold)}
+@media(max-width:900px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#0a0d0bf5;border-top:2px solid var(--gold);border-bottom:0;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav button,nav .nav-link{flex:1 0 auto;flex-direction:column;justify-content:center;gap:2px;min-width:68px;min-height:56px;padding:6px 8px;color:#d7e5da;font-size:11px;text-align:center}
+ nav button.active{background:var(--green);color:#fff;box-shadow:inset 0 3px 0 var(--gold)}
+ nav .nav-link:hover{background:#1c2a20;color:#fff}
+ main{padding-bottom:28px}
+}
+@media(max-width:520px){.top-actions button,.top-actions .btn{padding:10px 12px;min-height:44px}header{padding:12px 14px}}
+@media print{body{padding-bottom:0}}
+</style>
 </head>
 <body class="cloud-locked">
 <header>
